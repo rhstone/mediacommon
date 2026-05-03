@@ -1005,7 +1005,8 @@ var casesReadWriter = []struct {
 		&Track{
 			PID: 257,
 			Codec: &codecs.KLV{
-				Synchronous: true,
+				Synchronous:               true,
+				MetadataApplicationFormat: 0x0100,
 			},
 		},
 		[]sample{

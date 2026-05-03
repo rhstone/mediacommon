@@ -229,7 +229,8 @@ func TestWriterReaderLongKLVSync(t *testing.T) {
 	require.Equal(t, []*Track{{
 		PID: 256,
 		Codec: &codecs.KLV{
-			Synchronous: true,
+			Synchronous:               true,
+			MetadataApplicationFormat: 0x0100,
 		},
 	}}, r.Tracks())
 

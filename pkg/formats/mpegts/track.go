@@ -254,7 +254,8 @@ func findCodec(dem *robustDemuxer, es *astits.PMTElementaryStream) (codecs.Codec
 		desc := findKLVMetadataDescriptor(es.ElementaryStreamDescriptors)
 		if desc != nil {
 			return &codecs.KLV{
-				Synchronous: true,
+				Synchronous:               true,
+				MetadataApplicationFormat: desc.MetadataApplicationFormat,
 			}, nil
 		}
 	}
@@ -462,8 +463,14 @@ func (t Track) marshal() (*astits.PMTElementaryStream, error) {
 
 	case *codecs.KLV:
 		if c.Synchronous {
+			maf := c.MetadataApplicationFormat
+			if maf == 0 {
+				// ST 1402.2 Table 4: 0x0100 (General) is marked
+				// "Default value only allowed"; 0x0101-0x0103 are deprecated.
+				maf = metadataApplicationFormatGeneral
+			}
 			metadataDesc, err := substructs.MetadataDescriptor{
-				MetadataApplicationFormat: metadataApplicationFormatGeneral,
+				MetadataApplicationFormat: maf,
 				MetadataFormat:            0xFF,
 				MetadataFormatIdentifier:  klvaIdentifier,
 				MetadataServiceID:         0x00,
